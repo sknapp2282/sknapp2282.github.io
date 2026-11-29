@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>NES Emulator</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<meta name="apple-mobile-web-app-title" content="NES">
+	<meta name="theme-color" content="#1b1b1f">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header class="bar">
+		<span class="brand">NES</span>
+		<span class="game" id="game-name">No game loaded</span>
+		<div class="actions">
+			<button type="button" id="btn-load">Load ROM</button>
+			<button type="button" id="btn-pause" disabled>Pause</button>
+			<button type="button" id="btn-reset" disabled>Reset</button>
+			<button type="button" id="btn-save" disabled>Save state</button>
+			<button type="button" id="btn-restore" disabled>Load state</button>
+		</div>
+	</header>
+
+	<main class="deck">
+		<div class="pad left" data-pad>
+			<div class="dpad" id="dpad">
+				<div class="arm up" data-btn="UP"></div>
+				<div class="arm down" data-btn="DOWN"></div>
+				<div class="arm left" data-btn="LEFT"></div>
+				<div class="arm right" data-btn="RIGHT"></div>
+				<div class="hub"></div>
+			</div>
+			<div class="pill" data-btn="SELECT">Select</div>
+		</div>
+
+		<div class="screen" id="screen">
+			<div class="empty" id="empty">
+				<h1>Load a game to play</h1>
+				<p>Pick a <code>.nes</code> ROM file from the Files app. It stays on this device and is remembered for next time.</p>
+				<button type="button" id="btn-load-big">Choose ROM file</button>
+				<p class="hint">In-game saves are kept automatically. A keyboard or a Bluetooth controller also works.</p>
+			</div>
+		</div>
+
+		<div class="pad right" data-pad>
+			<div class="ab">
+				<div class="round b" data-btn="B">B</div>
+				<div class="round a" data-btn="A">A</div>
+			</div>
+			<div class="pill" data-btn="START">Start</div>
+		</div>
+	</main>
+
+	<div class="toast" id="toast" role="status" aria-live="polite"></div>
+	<input type="file" id="file" hidden>
+
+	<script src="vendor/jsnes.min.js"></script>
+	<script src="app.js"></script>
+</body>
+</html>
