@@ -128,6 +128,19 @@
 			budget -= 1;
 			generate();
 		};
+		// After a stall (laptop asleep, window covered, a long idle) the timer
+		// believes it owes every frame it missed. Drop that backlog rather than
+		// trying to replay it; likewise if it has drifted ahead of the clock.
+		var animate = timer.onAnimationFrame;
+		timer.onAnimationFrame = function (time) {
+			if (timer.lastFrameTime) {
+				var behind = (time - timer.lastFrameTime) / timer.interval;
+				if (behind > 4 || behind < -4) {
+					timer.lastFrameTime = time - (time % timer.interval) - timer.interval;
+				}
+			}
+			animate(time);
+		};
 	})();
 
 	function releaseAll() {
