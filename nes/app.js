@@ -103,20 +103,16 @@
 		}
 	});
 
-	/* ---------- keyboard: W/Z/A/S to move, K = B, L = A ---------- */
+	/* ---------- keyboard: arrow keys to move, A = A, S = B ---------- */
 	browser.keyboard.keys = {
-		87: [1, C.BUTTON_UP, "W"],
-		90: [1, C.BUTTON_DOWN, "Z"],
-		65: [1, C.BUTTON_LEFT, "A"],
-		83: [1, C.BUTTON_RIGHT, "S"],
-		75: [1, C.BUTTON_B, "K"],
-		76: [1, C.BUTTON_A, "L"],
-		13: [1, C.BUTTON_START, "Enter"],
-		16: [1, C.BUTTON_SELECT, "Shift"],
 		38: [1, C.BUTTON_UP, "Up"],
 		40: [1, C.BUTTON_DOWN, "Down"],
 		37: [1, C.BUTTON_LEFT, "Left"],
-		39: [1, C.BUTTON_RIGHT, "Right"]
+		39: [1, C.BUTTON_RIGHT, "Right"],
+		65: [1, C.BUTTON_A, "A"],
+		83: [1, C.BUTTON_B, "S"],
+		13: [1, C.BUTTON_START, "Enter"],
+		16: [1, C.BUTTON_SELECT, "Shift"]
 	};
 
 	function syncUi() {
