@@ -92,6 +92,17 @@
 	}
 
 	/* ---------- emulator ---------- */
+	// The core produces sound at 44.1 kHz. Ask for an audio output at that same
+	// rate (the browser resamples for the real device); otherwise a faster
+	// device drains the buffer early and the game speeds up to keep it fed.
+	var NativeAudioContext = window.AudioContext || window.webkitAudioContext;
+	if (NativeAudioContext) {
+		window.AudioContext = function () {
+			try { return new NativeAudioContext({ sampleRate: 44100 }); }
+			catch (e) { return new NativeAudioContext(); }
+		};
+	}
+
 	var browser = new jsnes.Browser({
 		container: screenEl,
 		onBatteryRamWrite: onBatteryRamWrite,
@@ -102,6 +113,31 @@
 			toast("The emulator hit an error: " + (e && e.message ? e.message : e));
 		}
 	});
+
+	// Speed limit: never emulate faster than real time, whatever the audio
+	// side asks for. Allows a small burst to catch up after a hiccup.
+	(function () {
+		var timer = browser._frameTimer;
+		var generate = timer.generateFrame.bind(timer);
+		var budget = 1, last = performance.now();
+		timer.generateFrame = function () {
+			var now = performance.now();
+			budget = Math.min(4, budget + (now - last) * 0.0615); // 61.5 frames per second
+			last = now;
+			if (budget < 1) return;
+			budget -= 1;
+			generate();
+		};
+	})();
+
+	function releaseAll() {
+		Object.keys(BUTTONS).forEach(function (name) {
+			browser.nes.buttonUp(1, BUTTONS[name]);
+			btnEls[name].classList.remove("on");
+		});
+		pointers = {};
+		held = {};
+	}
 
 	/* ---------- keyboard: arrow keys to move, A = A, S = B ---------- */
 	browser.keyboard.keys = {
@@ -219,6 +255,17 @@
 		}, function () { toast("Couldn't read saved state."); });
 	});
 
+	// Keys can get stuck "held" when the browser never reports the release:
+	// shortcuts like Cmd+S, or switching window mid-press. Ignore shortcut
+	// combinations and let go of everything when focus is lost.
+	window.addEventListener("keydown", function (e) {
+		if (e.metaKey || e.ctrlKey || e.altKey) e.stopPropagation();
+	}, true);
+	window.addEventListener("keyup", function (e) {
+		if (e.key === "Meta" || e.key === "Control" || e.key === "Alt") releaseAll();
+	}, true);
+	window.addEventListener("blur", releaseAll);
+
 	/* ---------- touch controls ---------- */
 	var pointers = {};   // pointerId -> {x, y, dpad: bool}
 	var held = {};       // button name -> true
@@ -296,7 +343,7 @@
 
 	/* ---------- page lifecycle ---------- */
 	document.addEventListener("visibilitychange", function () {
-		if (document.hidden) stop();
+		if (document.hidden) { releaseAll(); stop(); }
 		else if (romId && !pausedByUser) start();
 	});
 	window.addEventListener("pagehide", flushSram);
